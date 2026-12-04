@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>텍사스 홀덤 포커</title>
+<style>
+:root{--felt:#075b42;--felt2:#064832;--gold:#f4cf75;--cream:#fff8e8;--ink:#18231f}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at center,#176d50,#082f25 75%);font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;color:var(--cream);display:flex;justify-content:center;align-items:center;padding:18px}
+.game{width:min(100%,980px)}header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}h1{font-size:clamp(22px,4vw,32px);margin:0;color:var(--gold);letter-spacing:.03em}.sub{font-size:12px;color:#c5dfd2}
+.panel{background:linear-gradient(145deg,#0c684b,#084331);border:1px solid #5b9a7c;border-radius:22px;padding:clamp(14px,3vw,26px);box-shadow:0 20px 55px #0007;position:relative;overflow:hidden}
+.table{border:7px solid #583b25;border-radius:48%;background:radial-gradient(ellipse,#16845c 0%,#086044 62%,#06432f 100%);min-height:410px;padding:24px 14px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;box-shadow:inset 0 0 0 3px #a77a45,inset 0 0 40px #002d20}
+.player{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:180px}.playerline{display:flex;align-items:center;gap:10px;background:#052f25c9;padding:7px 14px;border-radius:30px;border:1px solid #77a98b}.avatar{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#d7b36c;color:#342817;font-weight:900}.name{font-weight:750}.stack{font-size:12px;color:#f6d98e}.cards{display:flex;gap:7px;justify-content:center;min-height:82px}.card{width:clamp(43px,7vw,61px);height:82px;border-radius:7px;background:#fffdf6;color:#202020;box-shadow:0 3px 8px #0018;display:flex;flex-direction:column;justify-content:space-between;padding:5px 6px;font-weight:800;position:relative}.card .rank{font-size:19px;line-height:1}.card .suit{font-size:23px;align-self:flex-end;line-height:1}.red{color:#d52b3b}.back{background:repeating-linear-gradient(45deg,#173d75,#173d75 5px,#e8e2d3 5px,#e8e2d3 7px);border:4px solid #fffdf6}
+.center{display:flex;flex-direction:column;align-items:center;gap:8px}.pot{background:#063b2c;color:#ffe4a0;border:1px solid #8bb79b;border-radius:20px;padding:6px 16px;font-weight:800}.community{display:flex;gap:7px;min-height:86px}.status{font-size:13px;color:#e0f0e6;text-align:center;min-height:20px}.controls{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:18px}.btn{border:0;border-radius:12px;padding:12px 19px;font-weight:800;font-size:14px;cursor:pointer;transition:.15s;box-shadow:0 3px 0 #0003}.btn:hover{transform:translateY(-2px);filter:brightness(1.08)}.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}.primary{background:var(--gold);color:#382b12}.secondary{background:#e6eee8;color:#163c2c}.danger{background:#bd4750;color:white}.raisebox{display:flex;align-items:center;gap:8px;background:#052f25;padding:8px 12px;border-radius:12px}.raisebox input{width:105px;accent-color:var(--gold)}.raisebox span{font-size:12px;color:#e9dba9}.foot{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:14px;font-size:12px;color:#c3ddcf}.message{font-weight:700;color:#ffe3a0}.newgame{background:transparent;border:1px solid #b3d4c1;color:#e7f5eb;border-radius:10px;padding:8px 12px;cursor:pointer}
+@media(max-width:560px){.table{min-height:390px;border-radius:34px;padding:18px 8px}.player{min-width:0}.playerline{padding:6px 9px}.name{font-size:13px}.card{height:69px;width:44px}.card .rank{font-size:16px}.card .suit{font-size:19px}.cards,.community{min-height:72px}.foot{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<main class="game">
+<header><div><h1>♠ TEXAS HOLD’EM</h1><div class="sub">헤즈업 포커 · 연습용 칩 · 싱글 플레이</div></div><div class="sub">시작 칩 <b>1,000</b></div></header>
+<section class="panel">
+<div class="table">
+  <div class="player" id="cpuArea">
+    <div class="playerline"><div class="avatar">CPU</div><div><div class="name">상대 플레이어</div><div class="stack" id="cpuStack">칩 1,000</div></div></div>
+    <div class="cards" id="cpuCards"></div>
+  </div>
+  <div class="center">
+    <div class="pot" id="pot">팟 0</div>
+    <div class="community" id="board"></div>
+    <div class="status" id="status">게임 시작을 눌러 첫 핸드를 시작하세요.</div>
+  </div>
+  <div class="player" id="youArea">
+    <div class="cards" id="youCards"></div>
+    <div class="playerline"><div class="avatar">YOU</div><div><div class="name">나</div><div class="stack" id="youStack">칩 1,000</div></div></div>
+  </div>
+</div>
+<div class="controls" id="controls">
+  <button class="btn primary" id="start">게임 시작</button>
+</div>
+<div class="foot"><span id="handInfo">블라인드 10 / 20</span><span class="message" id="result"></span><button class="newgame" id="reset">새 게임</button></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const suits=['♠','♥','♦','♣'], ranks=['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
+const val=r=>r==='A'?14:r==='K'?13:r==='Q'?12:r==='J'?11:Number(r);
+let deck,you,cpu,board,pot,youChips,cpuChips,youBet,cpuBet,street,active,handOver,handNo=0,smallBlind=10,bigBlind=20;
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function freshDeck(){return shuffle(suits.flatMap(s=>ranks.map(r=>({s,r}))))}
+function draw(){return deck.pop()}
+function cardHTML(c,hidden=false){if(hidden)return '<div class="card back"></div>';let red=c.s==='♥'||c.s==='♦';return `<div class="card ${red?'red':''}"><span class="rank">${c.r}</span><span class="suit">${c.s}</span></div>`}
+function render(){
+ $('youStack').textContent=`칩 ${youChips}`;$('cpuStack').textContent=`칩 ${cpuChips}`;$('pot').textContent=`팟 ${pot}`;
+ $('youCards').innerHTML=(you||[]).map(c=>cardHTML(c)).join('');
+ $('cpuCards').innerHTML=(cpu||[]).map(c=>cardHTML(c,!handOver)).join('');
+ $('board').innerHTML=(board||[]).map(c=>cardHTML(c)).join('')+Array.from({length:5-(board||[]).length},()=>'<div style="width:clamp(43px,7vw,61px)"></div>').join('');
+ $('handInfo').textContent=`핸드 ${handNo} · 블라인드 ${smallBlind}/${bigBlind}`;
+}
+function setStatus(s){$('status').textContent=s}
+function setControls(html){$('controls').innerHTML=html}
+function put(who,n){let amount=Math.min(n,who==='you'?youChips:cpuChips);if(who==='you'){youChips-=amount;youBet+=amount}else{cpuChips-=amount;cpuBet+=amount}pot+=amount}
+function startHand(){
+ if(youChips<=0||cpuChips<=0){setStatus('칩이 모두 소진됐습니다. 새 게임으로 다시 시작하세요.');setControls('<button class="btn primary" onclick="resetGame()">새 게임</button>');return}
+ handNo++;deck=freshDeck();you=[draw(),draw()];cpu=[draw(),draw()];board=[];pot=0;youBet=0;cpuBet=0;street='preflop';handOver=false;
+ // Heads-up: dealer/small blind alternates each hand.
+ let youDealer=handNo%2===1;
+ if(youDealer){put('you',smallBlind);put('cpu',bigBlind)}else{put('cpu',smallBlind);put('you',bigBlind)}
+ active='you';render();setStatus(youDealer?'내가 스몰 블라인드입니다. 콜, 레이즈 또는 폴드하세요.':'내가 빅 블라인드입니다. 상대의 액션을 기다립니다.');
+ if(!youDealer)cpuAction(true);else bettingControls();
+}
+function bettingControls(){
+ if(handOver)return;
+ let toCall=Math.max(0,cpuBet-youBet);
+ setControls(`<button class="btn danger" onclick="fold()">폴드</button><button class="btn secondary" onclick="checkCall()">${toCall?'콜 '+toCall:'체크'}</button><div class="raisebox"><span>레이즈 총액</span><input id="raiseAmount" type="number" min="${Math.max(cpuBet+bigBlind,youBet+bigBlind)}" max="${youBet+youChips}" step="10" value="${Math.min(youBet+youChips,Math.max(cpuBet+bigBlind,youBet+bigBlind))}"></div><button class="btn primary" onclick="raiseBet()">레이즈</button>`);
+}
+function fold(){if(handOver)return;cpuChips+=pot;finish('폴드했습니다. 상대가 팟을 가져갑니다.');}
+function checkCall(){
+ if(handOver)return;let need=Math.max(0,cpuBet-youBet);
+ if(need>youChips){put('you',youChips);finish('올인 콜!');return}
+ put('you',need);render();
+ if(need===0){setStatus('체크했습니다. 상대 차례입니다.')}else setStatus(`콜 ${need}. 상대 차례입니다.`);
+ cpuAction(false);
+}
+function raiseBet(){
+ if(handOver)return;let input=$('raiseAmount');let target=Number(input.value);
+ let min=Math.max(cpuBet+bigBlind,youBet+bigBlind),max=youBet+youChips;
+ if(!Number.isFinite(target)||target<min||target>max){setStatus(`레이즈 총액은 ${min}~${max} 사이로 입력하세요.`);return}
+ put('you',target-youBet);render();setStatus(`레이즈 ${target}. 상대가 고민 중입니다.`);cpuRespondToRaise();
+}
+function cpuAction(isBlind){
+ if(handOver)return;
+ let need=Math.max(0,youBet-cpuBet), strength=handStrength(cpu.concat(board));
+ let callCost=Math.min(need,cpuChips), potOdds=need/(pot+need||1);
+ let bluff=Math.random()<.10;
+ if(need>0 && (strength<.24 && potOdds>.25 || cpuChips<need && strength<.3) && !bluff){youChips+=pot;finish('상대가 폴드했습니다. 내가 팟을 가져갑니다.');return}
+ if(need===0 && strength>.72 && cpuChips>bigBlind && Math.random()<.28){
+   let raise=Math.min(cpuChips,Math.max(bigBlind,Math.floor(pot*.45/bigBlind)*bigBlind));put('cpu',cpuBet+raise);render();setStatus(`상대가 ${raise} 레이즈했습니다.`);bettingControls();return;
+ }
+ put('cpu',callCost);render();
+ if(need>0)setStatus(`상대가 ${callCost} 콜했습니다.`);else setStatus('상대가 체크했습니다.');
+ if(youBet===cpuBet)nextStreet();else bettingControls();
+}
+function cpuRespondToRaise(){
+ let need=Math.max(0,youBet-cpuBet),strength=handStrength(cpu.concat(board));
+ if(need>cpuChips|| (strength<.34 && need>pot*.35 && Math.random()<.8)){youChips+=pot;finish('상대가 레이즈를 폴드했습니다. 내가 팟을 가져갑니다.');return}
+ put('cpu',need);render();setStatus('상대가 레이즈를 콜했습니다.');nextStreet();
+}
+function nextStreet(){
+ if(handOver)return;youBet=0;cpuBet=0;
+ if(street==='preflop'){board.push(draw(),draw(),draw());street='flop';}
+ else if(street==='flop'){board.push(draw());street='turn'}
+ else if(street==='turn'){board.push(draw());street='river'}
+ else{showdown();return}
+ render();setStatus(({flop:'플롭 — 액션을 선택하세요.',turn:'턴 — 액션을 선택하세요.',river:'리버 — 마지막 베팅입니다.'})[street]);
+ // CPU acts first postflop.
+ if(Math.random()<.35){setStatus('상대가 체크했습니다.');bettingControls()}else{bettingControls()}
+}
+function handStrength(cards){
+ if(cards.length<5){let a=cards.map(c=>val(c.r)).sort((a,b)=>b-a);return (a[0]+a[1])/28}
+ let score=evaluate(cards);return Math.min(.98,.2+score.rank*.105+(score.kickers[0]||2)/200);
+}
+function combinations(a,k){if(k===0)return [[]];if(a.length<k)return [];let [h,...t]=a;return combinations(t,k-1).map(x=>[h,...x]).concat(combinations(t,k))}
+function evaluate(cards){
+ let best=null;
+ for(let hand of combinations(cards,5)){
+  let vs=hand.map(c=>val(c.r)).sort((a,b)=>b-a),counts={};
+  hand.forEach(c=>counts[c.r]=(counts[c.r]||0)+1);
+  let groups=Object.entries(counts).map(([r,n])=>({v:val(r),n})).sort((a,b)=>b.n-a.n||b.v-a.v);
+  let flush=hand.every(c=>c.s===hand[0].s),unique=[...new Set(vs)],straight=0;
+  if(unique.length===5){if(unique[0]-unique[4]===4)straight=unique[0];else if(unique.join(',')==='14,5,4,3,2')straight=5}
+  let rank,k;
+  if(flush&&straight){rank=8;k=[straight]}
+  else if(groups[0].n===4){rank=7;k=[groups[0].v,groups[1].v]}
+  else if(groups[0].n===3&&groups[1].n===2){rank=6;k=[groups[0].v,groups[1].v]}
+  else if(flush){rank=5;k=vs}
+  else if(straight){rank=4;k=[straight]}
+  else if(groups[0].n===3){rank=3;k=[groups[0].v,...groups.slice(1).map(g=>g.v).sort((a,b)=>b-a)]}
+  else if(groups[0].n===2&&groups[1].n===2){rank=2;k=[Math.max(groups[0].v,groups[1].v),Math.min(groups[0].v,groups[1].v),groups[2].v]}
+  else if(groups[0].n===2){rank=1;k=[groups[0].v,...groups.slice(1).map(g=>g.v).sort((a,b)=>b-a)]}
+  else{rank=0;k=vs}
+  let result={rank,kickers:k};
+  if(!best||compare(result,best)>0)best=result;
+ }
+ return best;
+}
+function compare(a,b){if(a.rank!==b.rank)return a.rank-b.rank;for(let i=0;i<Math.max(a.kickers.length,b.kickers.length);i++){let d=(a.kickers[i]||0)-(b.kickers[i]||0);if(d)return d}return 0}
+const handNames=['하이 카드','원 페어','투 페어','쓰리 오브 어 카인드','스트레이트','플러시','풀 하우스','포 오브 어 카인드','스트레이트 플러시'];
+function showdown(){
+ let a=evaluate(you.concat(board)),b=evaluate(cpu.concat(board)),c=compare(a,b);
+ if(c>0){youChips+=pot;finish(`승리! ${handNames[a.rank]}로 팟 ${pot} 획득`)}
+ else if(c<0){cpuChips+=pot;finish(`패배. 상대 ${handNames[b.rank]} 승리`)}
+ else{youChips+=Math.floor(pot/2);cpuChips+=Math.ceil(pot/2);finish('무승부 — 팟을 나눠 가집니다.')}
+}
+function finish(msg){handOver=true;render();setStatus(msg);$('result').textContent=msg;setControls(`<button class="btn primary" onclick="startHand()">다음 핸드</button>`);if(youChips<=0||cpuChips<=0){setStatus(msg+' 게임이 종료됐습니다.');setControls('<button class="btn primary" onclick="resetGame()">새 게임</button>')}}
+function resetGame(){youChips=1000;cpuChips=1000;handNo=0;pot=0;you=[];cpu=[];board=[];handOver=true;$('result').textContent='';render();setStatus('게임 시작을 눌러 첫 핸드를 시작하세요.');setControls('<button class="btn primary" onclick="startHand()">게임 시작</button>')}
+$('start').addEventListener('click',startHand);$('reset').addEventListener('click',resetGame);
+resetGame();
+</script>
+</body>
+</html>
